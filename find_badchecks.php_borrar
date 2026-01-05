@@ -1,0 +1,460 @@
+<?php
+
+// -------------------------------------------------------------- //
+// ---------------------- main ---------- ----------------------- //
+// ---------------------- DATA ---------- ----------------------- //
+
+require 'include/database.php';
+
+class MyClass {
+
+   public $turnoEntrada = 0;
+   public $turnoSalida = 0;
+
+}
+$sirh = new ConnDB();
+$clss = new MyClass();
+
+$ws_row = "";
+$rpe = array();
+$turno_in = 0;
+$turno_out = 0;
+
+$ws_res = $sirh->get_group_rpe_registro();
+while($ws_row = $ws_res->fetch_assoc()) {
+   $rpe[$ws_row['rpe']] = $ws_row['rpe'];
+}
+
+reset($rpe);
+reset($sirh->checks);
+
+$j    = 0;
+$eof  = "n";
+
+// -------------------------------------------------------------- //
+// ---------------------- main ---------- ----------------------- //
+// ---------------------program---------------------------------- //
+
+foreach($rpe as $ws_rpe) {
+   $ws_res = $sirh->get_registro_for_oddchecks($ws_rpe);
+
+   $sirh->checks = array();
+   reset($sirh->checks);
+   $i = 0;
+   $sirh->cl_trony = 0;
+   while ($ws_row = $sirh->ws_res->fetch_assoc()) {
+      $sirh->checks[$i][0] = $ws_row["tf_date"];
+      $sirh->checks[$i][1] = $ws_row["tf_horadec"];
+      $sirh->checks[$i][2] = $ws_row["tf_ndx"];
+      ///$sirh->checks[$i][3] = $ws_row["tf_condition"];
+      $sirh->checks[$i][3] = NULL;
+      $i++;
+   }
+   reset($sirh->checks);
+
+   $sirh->block = array();
+   $cnt = count($sirh->checks)-2;
+
+   $entradasSinSalida = verificarRegistros($sirh->checks);
+   foreach ($entradasSinSalida as $indice => $record) {
+      $sirh->update_record($record);
+   }
+   $a = NULL;
+
+   exit();
+
+   set_to_blocks();
+
+}
+// -------------------------------------------------------------- //
+// ---------------------- verify_records ----------------------- //
+// -------------------------------------------------------------- //
+function verificarRegistros($registros) {
+    // Definir los turnos
+   $turnos = [
+     ['inicio' => 06.83, 'fin' => 15.25],
+     ['inicio' => 14.83, 'fin' => 23.25],
+     ['inicio' => 22.83, 'fin' => 07.25]
+   ];
+   $chkbfore = [
+     ['inicio' => 06.83, 'fin' => 15.00],
+     ['inicio' => 14.83, 'fin' => 23.00],
+     ['inicio' => 22.83, 'fin' => 07.00]
+   ];
+   $chkafter = [
+     ['inicio' => 07.00, 'fin' => 15.25],
+     ['inicio' => 15.00, 'fin' => 23.25],
+     ['inicio' => 23.00, 'fin' => 07.25]
+   ];
+
+    // Inicializar un array para almacenar las entradas sin salida
+   $entradasSinSalida = [];
+
+    // Recorrer los registros
+   for ($i = 0; $i < count($registros); $i += 2) {
+      $entrada = $registros[$i];
+      $salida = $registros[$i + 1] ?? null;
+
+        // Verificar si hay una salida correspondiente
+      if ($salida === null) {
+         $entrada[3] = "No registra salida";
+         $entradasSinSalida[] = $entrada;
+         continue;
+      }
+
+        // Obtener la hora de entrada y salida
+      $horaEntrada = $entrada;
+      $horaSalida =  $salida;
+
+        // Verificar si la entrada y salida están en el mismo turno o en turnos continuos
+      $shift_in_n_out = check_shift($horaEntrada, $horaSalida, $turnos);
+
+    // Devolver las entradas sin salida correspondiente
+      echo "3th InNoOut (-----------------------)\n";
+      if ($shift_in_n_out != NULL) {
+         $entrada[3] .= $shift_in_n_out;
+         $entradasSinSalida[] = $entrada;
+         $i--;
+      }
+   }
+
+   return $entradasSinSalida;
+}
+// -------------------------------------------------------------- //
+// ----------------------   check_shift   ---------------------- //
+// -------------------------------------------------------------- //
+function check_shift($hora_in, $hora_out, $turnos) {
+   // Manejar el caso del turno nocturno que cruza la medianoche
+
+   $horario_dsd = (floor($hora_in[1]) == 22) ? 7 : (floor($hora_in[1]) + 9);
+
+   $horario_hst =  (floor($turnos[0]['fin']));
+   if ($horario_dsd == $horario_hst) {
+      echo "Hora: " .$hora_in[1]. " dentro del Turno 0 ----\n";
+      $turno_in = 0;
+   }
+   else {
+      $horario_hst =  (floor($turnos[1]['fin']));
+      if ($horario_dsd == $horario_hst) {
+         echo "Hora: " .$hora_in[1]. " dentro del Turno 1 ----\n";
+         $turno_in = 1;
+      }
+      else {
+         $horario_hst =  (floor($turnos[2]['fin']));
+         if ($horario_dsd == $horario_hst) {
+            echo "Hora: " .$hora_in[1]. " dentro del Turno 2 ----\n";
+            $turno_in = 2;
+         }
+         else {
+            $turno_in = 91;
+            ///$sirh->update_record($hora_in, "No dentro de periodo laboral");
+         }
+      }
+   }
+
+   $horario_hst = (floor($hora_out[1]) == 6) ? 22 : (floor($hora_out[1]) - 8);
+
+   $horario_dsd =  (floor($turnos[0]['inicio']));
+   if ($horario_hst == $horario_dsd) {
+      echo "Hora: " .$hora_out[1]. " dentro del Turno 0 ----\n";
+      $turno_out = 0;
+   }
+   else {
+      $horario_dsd =  (floor($turnos[1]['inicio']));
+      if ($horario_hst == $horario_dsd) {
+         echo "Hora: " .$hora_out[1]. " dentro del Turno 1 ----\n";
+         $turno_out = 1;
+      }
+      else {
+         $horario_dsd =  (floor($turnos[2]['inicio']));
+         if ($horario_hst == $horario_dsd) {
+            echo "Hora: " .$hora_out[1]. " dentro del Turno 2 ----\n";
+            $turno_out = 2;
+         }
+         else {
+            $turno_out = 92;
+         }
+      }
+   }
+   if ($turno_in == $turno_out) {
+      //return $turno_in;
+      return NULL;
+   }
+   else {
+      //return (($turno_in * 10) + $turno_out + 900);
+      return "Entrada que no registra salida";
+   }
+}
+// -------------------------------------------------------------- //
+// ---------------------- set_to_blocks ----------------------- //
+// -------------------------------------------------------------- //
+function set_to_blocks() {
+   $i = 0;
+   for ($sirh->i = 0; $sirh->i < $cnt;$sirh->i++) {
+
+      if (($sirh->i == 0 ) or ($sirh->cl_closedday == 'y')) {
+         $sirh->cl_closedday = 'n';
+         $sirh->blocks[0][0] = $sirh->checks[$sirh->i][0];
+         $sirh->blocks[0][1] = $sirh->checks[$sirh->i][1];
+         $sirh->blocks[0][2] = $sirh->checks[$sirh->i][2];
+         $sirh->blocks[0][3] = $sirh->checks[$sirh->i][3];
+         $sirh->blocks[0][4] = $sirh->checks[$sirh->i][4];
+         $sirh->blocks[0][5] = $sirh->checks[$sirh->i][5];
+         $sirh->blocks[0][6] = $sirh->checks[$sirh->i][6]; #int of horadec
+         $sirh->blocks[0][7] = $sirh->checks[$sirh->i][7]; #dec of horadec
+         $sirh->i++;
+      }
+      else {
+         blocks_to_blocks($sirh);
+      }
+
+      $sirh->blocks[1][0] = $sirh->checks[$sirh->i][0];
+      $sirh->blocks[1][1] = $sirh->checks[$sirh->i][1];
+      $sirh->blocks[1][2] = $sirh->checks[$sirh->i][2];
+      $sirh->blocks[1][3] = $sirh->checks[$sirh->i][3];
+      $sirh->blocks[1][4] = $sirh->checks[$sirh->i][4];
+      $sirh->blocks[1][5] = $sirh->checks[$sirh->i][5];
+      $sirh->blocks[1][6] = $sirh->checks[$sirh->i][6]; #int of horadec
+      $sirh->blocks[1][7] = $sirh->checks[$sirh->i][7]; #dec of horadec
+
+      work_with_hours($sirh);
+
+      reset($sirh->blocks);
+
+   }
+}
+// -------------------------------------------------------------- //
+// ---------------------- checks_to_block ----------------------- //
+// -------------------------------------------------------------- //
+function checks_to_block($x, $y) {
+   $sirh->blocks[$y][0] = $sirh->checks[$x][0];
+   $sirh->blocks[$y][1] = $sirh->checks[$x][1];
+   $sirh->blocks[$y][2] = $sirh->checks[$x][2];
+   $sirh->blocks[$y][3] = $sirh->checks[$x][3];
+   $sirh->blocks[$y][4] = $sirh->checks[$x][4];
+   $sirh->blocks[$y][5] = $sirh->checks[$x][5];
+   $sirh->blocks[$y][6] = $sirh->checks[$x][6]; #int of horadec
+   $sirh->blocks[$y][7] = $sirh->checks[$x][7]; #dec of horadec
+
+   print_r($sirh->blocks);
+}
+// -------------------------------------------------------------- //
+// ---------------------- blocks_to_blocks ----------------------- //
+// -------------------------------------------------------------- //
+//function blocks_to_blocks($this->blocks, $sirh->checks, $x, $y) {
+function blocks_to_blocks($sirh) {
+   $sirh->blocks[0][0] = $sirh->blocks[1][0] ;
+   $sirh->blocks[0][1] = $sirh->blocks[1][1] ;
+   $sirh->blocks[0][2] = $sirh->blocks[1][2] ;
+   $sirh->blocks[0][3] = $sirh->blocks[1][3] ;
+   $sirh->blocks[0][4] = $sirh->blocks[1][4] ;
+   $sirh->blocks[0][5] = $sirh->blocks[1][5] ;  #int of horadec
+   $sirh->blocks[0][6] = $sirh->blocks[1][6] ; #dec of horadec
+
+   print_r($sirh->blocks);
+}
+// -------------------------------------------------------------- //
+// ---------------------- in_n_out ----------------------- //
+// -------------------------------------------------------------- //
+function in_n_out($sirh, $turno) {
+   $shift_sts = "";
+
+   if ($turno == "ma") {
+      $wrkhrs = $sirh->blocks[1][2] + $sirh->blocks[0][2];
+      if ($sirh->blocks[0][2] <= 6.66) {
+         $sirh->blocks[0][3] = $sirh->blocks[0][3] . "/entró temprano/";
+         $origen  = $sirh->blocks[0][3];
+         $id      = $sirh->blocks[0][4];
+         $sirh->upd_registro($origen, $id);
+         $sirh->cl_closedday = 'y';
+      }
+      else {
+      }
+
+      if ($sirh->blocks[1][2] <= 14.75) {
+         $sirh->blocks[1][3] = $sirh->blocks[1][3] . "salió antes/";
+         if ($wrkhrs < 8)
+            $sirh->blocks[1][3] = $sirh->blocks[1][3] . "<8hrs(".$wrkhrs.")/";
+            $origen  = $sirh->blocks[1][3];
+            $id      = $sirh->blocks[1][4];
+            $sirh->upd_registro($origen, $id);
+            $sirh->cl_closedday = 'y';
+      }
+      else {
+      }
+
+   }
+   else {
+   }
+
+   if ($turno == "ve") {
+      $wrkhrs = $sirh->blocks[1][2] + $sirh->blocks[0][2];
+      if ($sirh->blocks[0][2] <= 14.66) {
+         $sirh->blocks[0][3] = $sirh->blocks[0][3] . "entró temprano/";
+         $origen  = $sirh->blocks[0][3];
+         $id      = $sirh->blocks[0][4];
+         $sirh->upd_registro($origen, $id);
+         $sirh->cl_closedday = 'y';
+      }
+      else {
+      }
+
+      if ($sirh->blocks[1][2] <= 22.75) {
+         $sirh->blocks[1][3] = $sirh->blocks[1][3] . "salió antes/";
+         if ($wrkhrs < 8)
+            $sirh->blocks[1][3] = $sirh->blocks[1][3] . "<8hrs(".$wrkhrs.")/";
+            $origen  = $sirh->blocks[1][3];
+            $id      = $sirh->blocks[1][4];
+            $sirh->upd_registro($origen, $id);
+            $sirh->cl_closedday = 'y';
+      }
+      else {
+      }
+   }
+
+   if ($turno == "no") {
+      $wrkhrs = (24 - $sirh->blocks[0][2]) + $sirh->blocks[1][2];
+      if ($sirh->blocks[0][2] <= 22.66) {
+         $sirh->blocks[0][3] = $sirh->blocks[0][3] . "entró temprano/";
+         $origen  = $sirh->blocks[0][3];
+         $id      = $sirh->blocks[0][4];
+         $sirh->upd_registro($origen, $id);
+         $sirh->cl_closedday = 'y';
+      }
+      else {
+      }
+
+      if ($sirh->blocks[1][2] <= 6.75) {
+         $sirh->blocks[1][3] = $sirh->blocks[1][3] . "salió antes/";
+         if ($wrkhrs < 8)
+            $sirh->blocks[1][3] = $sirh->blocks[1][3] . "<8hrs(".$wrkhrs.")/";
+            $origen  = $sirh->blocks[1][3];
+            $id      = $sirh->blocks[1][4];
+            $sirh->upd_registro($origen, $id);
+            $sirh->cl_closedday = 'y';
+      }
+      else {
+      }
+   }
+
+}
+// -------------------------------------------------------------- //
+// ---------------------- is_shift_complet ------------------- //
+// -------------------------------------------------------------- //
+function is_shift_complet($sirh, $turno) {
+   $shift_sts = "";
+
+   $ws_currdesde = new DateTime($sirh->checks[$sirh->i][0]);
+   $ws_convhasta = $ws_currdesde->add(new DateInterval('P1D'));
+   $ws_hasta = $ws_convhasta->format('Y-m-d');
+
+   if (($sirh->checks[$sirh->i][0] == $sirh->checks[$sirh->i+1][0]) or ($sirh->checks[$sirh->i+1][0] == $ws_hasta)) {
+      if ($turno == "ma") {
+         if ((($sirh->checks[$sirh->i][6] == 6) or ($sirh->checks[$sirh->i][6] == 7)) and
+            (($sirh->checks[$sirh->i+1][6] == 14) or ($sirh->checks[$sirh->i+1][6] == 15))) {
+            $shift_sts = "ma";
+         }
+         else {
+         }
+      }
+      else {
+         if ($turno == "ve") {
+            if ((($sirh->checks[$sirh->i][6] == 14) or ($sirh->checks[$sirh->i][6] == 15)) and
+               (($sirh->checks[$sirh->i+1][6] == 22) or ($sirh->checks[$sirh->i+1][6] == 23))) {
+               $shift_sts = "ve";
+            }
+            else {
+            }
+         }
+         else {
+            if ($turno == "no") {
+               if ((($sirh->checks[$sirh->i][6] == 22) or ($sirh->checks[$sirh->i][6] == 23)) and
+                  (($sirh->checks[$sirh->i+1][6] == 6) or ($sirh->checks[$sirh->i+1][6] == 7))) {
+                  $shift_sts = "no";
+               }
+               else {
+               }
+            }
+            else {
+            }
+         }
+      }
+   }
+   else {
+      $shift_sts = "nc";  # Non closed day
+   }
+}
+// -------------------------------------------------------------- //
+// ---------------------- checkXshift ---------------------- //
+// -------------------------------------------------------------- //
+function checkXshift($sirh) {
+   $turno = "";
+
+   $ws_currdesde = new DateTime($sirh->blocks[0][0]);
+   $ws_convhasta = $ws_currdesde->add(new DateInterval('P1D'));
+   $ws_hasta = $ws_convhasta->format('Y-m-d');
+
+   if ((($sirh->blocks[0][0]) == ($sirh->blocks[1][0])) or
+       ($sirh->blocks[1][0] == $ws_hasta)) {
+         if ((($sirh->blocks[0][5] == 22) or ($sirh->blocks[0][5] == 23)) and
+            (($sirh->blocks[1][5] == 6) or ($sirh->blocks[1][5] == 7))) {
+            $turno = "no";
+         }
+         else {
+            if ((($sirh->blocks[0][5] == 6) or ($sirh->blocks[0][5] == 7)) and
+               (($sirh->blocks[1][5] == 14) or ($sirh->blocks[1][5] == 15))) {
+               $turno = "ma";
+            }
+            else {
+               if ((($sirh->blocks[0][5] == 14) or ($sirh->blocks[0][5] == 15)) and
+                  (($sirh->blocks[1][5] == 22) or ($sirh->blocks[1][5] == 23))) {
+                  $turno = "ve";
+               }
+               else {
+                  $sirh->blocks[0][3] = $sirh->blocks[0][3] . "No 2nd check/";
+                  $turno = "n2";
+               }
+            }
+         }
+      }
+      else {
+         $sirh->blocks[0][3] = $sirh->blocks[0][3] . "No 2nd check/";
+         $turno = "n2";
+      }
+   return $turno;
+}
+// -------------------------------------------------------------- //
+// ---------------------- work_with_hours ----------------------- //
+// -------------------------------------------------------------- //
+function work_with_hours($sirh) {
+   $frw = 0;
+   $i = 0;
+   $origen  = "";
+   $id      = 0;
+
+   $cnt = sizeof($sirh->blocks);
+
+   for ($i == 0;$i < $cnt;$i++) {
+   }
+
+   $turno = checkXshift($sirh);
+   if ($turno == "n2") {
+      $origen  = $sirh->blocks[0][3];
+      $id      = $sirh->blocks[0][4];
+      $sirh->upd_registro($origen, $id);
+      //blocks_to_blocks($sirh);
+   }
+   else {
+      $shift_sts = is_shift_complet($sirh, $turno);
+      if ($shift_sts == "nc") {
+      }
+      else {
+         $shift_sts = in_n_out($sirh, $turno);
+         $sirh->cl_closedday = 'y';
+      }
+   }
+
+   //$sirh->blocks = array();
+}
+
+?>

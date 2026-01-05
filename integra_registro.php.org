@@ -1,0 +1,67 @@
+<?php
+//	include 'inc_classConnDB_sirh.php';
+	include 'inc_integra_registro.php';
+//	include 'inc_renew_estame.php';
+	$ws_null = "";
+   $i = 0;
+//	$line[1024] = NULL;
+	$ws_sql[1024] = NULL;
+//	$ws_sql1[1024] = NULL;
+//	$ws_sql2[1024] = NULL;
+//	$ws_sql3[1024] = NULL;
+//	$ws_sql4[1024] = NULL;
+//	$ws_sql5[1024] = NULL;
+//	$ws_sql6[1024] = NULL;
+
+   //session_start();
+
+	// --------------- CONNECT --------------------------
+   $file=$_POST['datafile']
+   $shell='sh /var/www/html/personal/chk.sh  /home/sirh/data/checadas/tmp/' . $file;
+   $connection = ssh2_connect('10.43.48.21', 22);
+   if (ssh2_auth_password($connection, 'root', '@inf0t3l@')) {
+//----      ssh2_exec($connection, 'sh /var/www/html/personal/chk.sh < /home/sirh/data/checadas/tmp/chk.txt');
+      ssh2_exec($connection, $shell);
+   }
+   else {
+      die('Authentication Failed...');
+   }
+
+   exit();
+	$Cl_ConnDB = new ConnDB();
+
+	$ws_sql = 'TRUNCATE TABLE personal.tbl_personal_tmp';
+	$Cl_ConnDB->set_query($ws_sql);
+
+//	$scr = shell_exec('pwd');
+//	echo "<pre>$scr</pre>";
+//	$scr = shell_exec('chkcrt-conv');
+//	echo "<pre>$scr</pre>";
+//	echo "<pre>$ls</pre>";
+//	$pwd = shell_exec('pwd');
+//	$file = fopen("/home/sirh/data/ofile.txt", "r");
+////	$file = fopen("/Volumes/sirh/checadas/chktst-o.txt", "r");
+	fgets($Cl_ConnDB->file);
+      while ($line = fgets($Cl_ConnDB->file)) {
+         $arry = explode("|",$line, 5);
+         $i++;
+//         print(++$i);
+//         print("\n");
+         if (strlen($arry[3]) < 6) {
+            $ws_sql = 'INSERT INTO personal.tbl_personal_tmp (tf_fecha, tf_hora, tf_cve_emp) VALUES ('.
+//            $ws_sql = 'INSERT INTO personal.tbl_personal_tmp (tf_fecha, tf_hora, tf_cve_emp, tf_rpe) VALUES ('.
+               "'".  $arry[0].
+               "','". $arry[1].
+               "','". $arry[2]."');";
+//            print($ws_sql);
+//            print("\n");
+            $result = $Cl_ConnDB->set_query($ws_sql);
+         } else {
+            print(++$i);
+            print("|".$arry[0]."|".$arry[1]."|".$arry[2]."|".$arry[3]);
+            print("\n");
+//            var_dump($arry);
+         }
+      }
+   exit(0);
+?>  

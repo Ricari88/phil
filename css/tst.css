@@ -1,0 +1,26 @@
+table {
+  overflow: scroll;
+  display: block;
+  height: 780px;
+}
+thead>tr {
+  position: absolute;
+  display: block;
+  padding: 0;
+  margin: 0;
+  top: 0;
+  background-color: white;
+}
+tbody>tr:nth-of-type(1) {
+  margin-top: 16px;
+}
+tbody tr {
+  display: block;
+}
+td,
+th {
+  width: 70px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: black;
+}

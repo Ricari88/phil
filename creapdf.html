@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Impresion Documentos de Texto</title>
+</head>
+<body>
+
+	<h1>RGCP - Oficina de Personal</h1>
+	
+	<h2>Impresion a 80 Columnas</h1>
+
+	<form action="creapdf80.php"  method="GET" target="_blank">
+
+		<p>
+			Indique el archivo de texto a convertir a formato pdf:<br><br>
+			<input type="file" name="datafile" size="40">
+		</p>
+		<div>
+			<input type="submit" value="Impresion">
+		</div>
+	</form>
+
+
+
+	<h2>Impresion a 132 Columnas</h1>
+
+	<form action="creapdf132.php"  method="GET" target="_blank">
+
+		<p>
+			Indique el archivo de texto a convertir a formato pdf:<br><br>
+			<input type="file" name="datafile" size="40">
+		</p>
+		<div>
+			<input type="submit" value="Impresion">
+		</div>
+	</form>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+<?php
+   echo "Consulta de Información de Recursos Humanos";
+?>
+
+<html>
+<body oncontextmenu="return false">
+
+   <br>
+   <br>
+   <form action="login.php" method="POST">
+<!--
+      Usuario:&nbsp &nbsp &nbsp &nbsp <input type="text" name="usuario"><br><br>
+      Contrasenia:&nbsp <input type="password" name="passwd"><br><br>
+-->
+      <input type="submit" value="Hit Any Key">
+   </form>
+
+</body>
+</html>

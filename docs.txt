@@ -1,0 +1,51 @@
+00 17 * * * /usr/local/sbin/bkpsrvr.sh
+00 20 * * * sirhtotext.sh
+   grep -n xxx /home/sirh/data/tmp/sirhtotext.txt | sed 's/:xxx /|/' | awk -F "|" '{print $1+1"|"$2}' > /tmp/x
+   awk -F "|" '{print $1-2}' < /tmp/x | tail -n +2 > /tmp/y
+   wc -l < /home/sirh/data/tmp/sirhtotext.txt >> /tmp/y
+   paste /tmp/x /tmp/y | sed 's/ /|/' > /tmp/z
+   awk -F "|" '{print "sed -n '\''"$1","$3"p;"$3"q'\'' < /home/sirh/data/tmp/sirhtotext.txt > /home/sirh/data/tmp/tbl_"$2}' < /tmp/z > /tmp/z.sh
+   chmod 755 /tmp/z.sh
+   /tmp/z.sh
+00 22 * * * mysql -uroot -p@inf0t3l@ < /usr/local/sbin/sqltrans_incidencias.sq
+   use sirh;
+   TRUNCATE TABLE sirh.tbl_b_incide;
+   TRUNCATE TABLE personal.incidencias;
+
+   LOAD DATA INFILE
+   '/home/sirh/data/tmp/tbl_b_incide'
+   IGNORE INTO TABLE sirh.tbl_b_incide
+   FIELDS TERMINATED BY '|'
+   ENCLOSED BY ''
+   LINES TERMINATED BY '\n'
+   IGNORE 1 LINES;
+
+   INSERT INTO
+      personal.incidencias
+         (`rpe`,
+         `numplaza`,
+         `cl_incid`,
+         `hr_ininc`,
+         `fe_ininc`,
+         `fe_teinc`,
+         `refincid`)
+   SELECT
+      `rpe`,
+      `numplaza`,
+      `cl_incid`,
+      `hr_ininc`,
+      `fe_ininc`,
+      `fe_teinc`,
+      `refincid`
+   FROM
+      sirh.tbl_b_incide;
+00 22 * * * antiq_data_pers.sh
+   cd /var/www/html/personal
+   php /var/www/html/personal/DatPers-AntiqDatPers.php
+   mysql -uroot -p@inf0t3l@ < /usr/local/sbin/sqlpersonal_basicdat.sql
+99 99 * * * pers_basicdat_n_antiq.sh
+   < /usr/local/sbin/pers_basicdat.sql
+#10 20 * * * mysql -uroot -p@inf0t3l@ < /usr/local/sbin/sqlpersonal_basicdat.sql
+#59 18 * * * rm -f /home/sirh/data/pdf/*.lis
+#00 20 * * * php /var/www/html/personal/DatPers-AntiqDatPers.php
+

@@ -1,0 +1,119 @@
+- {
+   margin: 0px;
+   padding: 0;
+   font-family: Arial, Helvetica, sans-serif;
+}
+
+.heading {
+   display: flex;
+   background-color: #232f3e;
+   box-shadow: 0px 3px 2px #232f3e;
+}   
+
+h1 {
+   color: coral;
+   font-weight: bold;
+   font-family: Arial, Helvetica, sans-serif;
+   background: transparent;
+   padding: 7px;
+}
+
+h4 {
+   align: "left";
+}
+
+table {
+   border: 1px solid black;
+
+   border-collapse: separate;
+   border-spacing: 0px;
+   min-width: max-content;
+}
+
+th {
+   position: sticky;
+   top: 0px;
+
+   background-color: teal;
+   color: wheat;
+}
+
+.table-wrapper {
+   max-height: 300px;
+   overflow-y: scroll;
+
+   margin: 20px;
+}
+
+th, td {
+   border: 1px solid black;
+   padding: 10px;
+}
+
+.outer-wrapper {
+   border: 1px solid black;
+   box-shadow: 0px 0px 3px black;
+
+   margin: 20px;
+   border-radius: 5px;
+   max-width: fit-content;
+}
+.contenedor1 {
+   border: 1px blue solid;
+   background-color: transparent;
+/*
+   background-color: antiquewhite;
+   background-color: transparent;
+   position: relative;
+   z-index: 1;
+   position: static;
+   width: 350px
+*/
+   position: relative;
+   top: 5px;
+   right: 0px;
+}
+/*
+p {
+   background-color:  aquamarine;
+   z-index: 1;
+}
+*/
+a {
+   float: right;
+   /*position: absolute;*/
+   vertical-align: middle;
+   top: 500px;
+   right: 0px;
+}
+.backmenu {
+   position: fixed;
+   top: 2px;
+   left: .7px;
+   border: solid;
+}
+.catorcenas {
+   position: fixed;
+   top: 2px;
+   right: .7px;
+   border: 1px blue solid;
+}
+t01 {
+   float: left;
+}
+div #fijo_derecha {
+   position: fixed;
+   left: .7%;
+   top: 8px;
+   width: 5px;
+   height: 20px;
+   border: #663366 5px double;
+}
+.contenedor2 {
+   position: relative;
+   left: .7%;
+   top: 27px;
+   width: 35px;
+   height: 20px;
+   border: #663366 5px double;
+}

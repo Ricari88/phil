@@ -1,0 +1,31 @@
+/*
+ CSS Posicionamiento.
+ aulaClick
+ hoja1css
+*/
+.contenedor1 {
+   border: 1px blue solid;
+   background-color: antiquewhite;
+/*
+   background-color: transparent;
+   position: relative;
+   z-index: 1;
+   position: static;
+   width: 350px
+*/
+   position: relative;
+   bottom:: 0px;
+   right:: 0px;
+/*
+*/
+}
+/*
+p {
+   background-color:  aquamarine;
+   z-index: 1;
+}
+*/
+img {
+   position: relative;
+   vertical-align: middle;
+}

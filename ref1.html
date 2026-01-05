@@ -1,0 +1,143 @@
+<html>
+   <?php
+      $servername = "10.43.48.21";
+      $username = "informatica";
+      $password = "p@ssw0rd";
+      $dbname = "oit_subredes";
+      $desp=@$_GET["desp"];
+
+      // Crear conexion
+      $conn = new mysqli($servername, $username, $password, $dbname);
+      // Checar conexion
+      if ($conn->connect_error) {
+         die("Connection failed: " . $conn->connect_error);
+      }
+      switch ($desp) {
+         case "p":
+            $sql = "SELECT IDX, IPAdd, MAC, Hostname, Description, Location, Internet, status, subred FROM tbl_net ORDER BY IDx";
+            break;
+         case "m":
+            $sql = "SELECT IDX, IPAdd, MAC, Hostname, Description, Location, Internet, status, subred FROM tbl_net ORDER BY MAC";
+            break;
+         case "h":
+            $sql = "SELECT IDX, IPAdd, MAC, Hostname, Description, Location, Internet, status, subred FROM tbl_net ORDER BY Hostname";
+            break;
+         case "d":
+            $sql = "SELECT IDX, IPAdd, MAC, Hostname, Description, Location, Internet, status, subred FROM tbl_net ORDER BY Description";
+            break;
+         case "l":
+            $sql = "SELECT IDX, IPAdd, MAC, Hostname, Description, Location, Internet, status, subred FROM tbl_net ORDER BY Location";
+            break;
+         case "i":
+            $sql = "SELECT IDX, IPAdd, MAC, Hostname, Description, Location, Internet, status, subred FROM tbl_net ORDER BY Internet";
+            break;
+         case "s":
+            $sql = "SELECT IDX, IPAdd, MAC, Hostname, Description, Location, Internet, status, subred FROM tbl_net ORDER BY status";
+            break;
+      };
+      $result = $conn->query($sql);
+
+      $nrows=$result->num_rows;
+
+      if ($result->num_rows > 0) {
+//         echo "ok\n";
+      }
+      else {
+//         echo "nook\n";
+      }
+   ?>  
+
+   <head>
+      <title>
+         Subred
+      </title>
+      <style>
+         table, th, td {
+            border: 2px solid green;
+            border-collapse: collapse;
+         }
+         th, td {
+            padding: 10px;
+         }
+         table#t01 tr:nth-child(even) {
+            background-color: #eee;
+         }
+         table#t01 tr:nth-child(odd) {
+            background-color:#fff;
+         }
+         table#t01 th {
+            background-color: black;
+            color: white;
+         }
+      </style>
+   </head>
+
+   <body oncontextmenu="return false">
+      <h2
+         align="center">
+         <?php
+            $subnet=@$_GET["subnet"];
+//            echo "($subnet)";
+         ?>
+      </h2>
+      <h4
+         align="right"><a href="menu.php"> Regresar al Menú</a>
+      </h4>
+
+      <?php
+         echo '<table id="t01" align="center">
+               <tr>
+                  <th>
+                     IP Address
+                  </th>
+                  <th>
+                     MAC Address
+                  </th>
+                  <th>
+                     Hostname
+                  </th>
+                  <th
+                     align="center">Description
+                  </th>
+                  <th>
+                     Location
+                  </th>
+                  <th>
+                     Internet
+                  </th>
+                  <th>
+                     Status
+                  </th>
+               </tr>';
+         while($row = $result->fetch_assoc()) {
+            echo '<tr>
+                  <td>
+                     <a href="ping.php?ip=' . $row['IPAdd']. '">' . $row["IPAdd"]. '</a>
+                  </td>
+                  <td>
+                     ' . $row["MAC"]. '
+                  </td>
+                  <td>
+                     ' . $row["Hostname"] . '
+                  </td>
+                  <td>
+                     ' . $row["Description"] . '
+                  </td>
+                  <td>
+                     ' . $row["Location"] . '
+                  </td>
+                  <td align="center">
+                     ' . $row["Internet"] . '
+                  </td>
+                  <td align="center">
+                     ' . $row["status"] . '
+                  </td>
+               </tr>';
+         }
+         echo "</table>";
+
+         $conn->close();
+      ?>  
+
+   </body>
+</html>

@@ -1,0 +1,15 @@
+Austria;Vienna;83859;8075;xxx
+Belgium;Brussels;30518;10192;xxx
+Denmark;Copenhagen;43094;5295;xxx
+Finland;Helsinki;304529;5147;xxx
+France;Paris;543965;58728;xxx
+Germany;Berlin;357022;82057;xxx
+Greece;Athens;131625;10511;xxx
+Ireland;Dublin;70723;3694;xxx
+Italy;Roma;301316;57563;xxx
+Luxembourg;Luxembourg;2586;424;xxx
+Netherlands;Amsterdam;41526;15654;xxx
+Portugal;Lisbon;91906;9957;xxx
+Spain;Madrid;504790;39348;xxx
+Sweden;Stockholm;410934;8839;xxx
+United Kingdom;London;243820;58862;xxx

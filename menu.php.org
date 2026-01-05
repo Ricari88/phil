@@ -1,0 +1,140 @@
+<?php
+   session_start();
+   require 'include/database.php';
+   $sirh = new ConnDB();
+   $fecha = date('Y-m-d');
+//   $_SESSION['trns_catorcena'] = null;
+
+//   echo 'XXXXX  '. $fecha . " XXXXX"; 
+   //if (!empty($_GET['sel_catorcena'])) {
+         //$ws_catorcena=@$_GET["sel_catorcena"];
+//      echo '       '. $ws_catorcena . "   1- <br>";
+      //}
+
+//   if (!empty($_GET['fecha'])) {
+      //$fecha=@$_GET["fecha"];
+//   }
+
+//   $_SESSION['fecha'] = $_GET['fecha'];
+//   $rpe = "";
+//   if (!empty($_GET['rpe'])) {
+//      $rpe=$_GET["resp"];
+//   }
+?>
+
+<html>
+   <head>
+      <meta http-equiv="content-type" content="text/html;charset=utf-8" />
+      <title>
+         Menu
+      </title>
+      <style>
+         table, th, td {
+            border: 2px solid green;
+            border-collapse: collapse;
+         }
+         th, td {
+            padding: 10px;
+             font-size: 24px;
+         }
+         table#t01 tr:nth-child(even) {
+            background-color: #eee;
+         }
+         table#t01 tr:nth-child(odd) {
+            background-color:#fff;
+         }
+         table#t01 th {$_SESSION['trns_catorcena'] = $this->ws_row['cat_cve'];
+            background-color: black;
+            color: white;
+            font-size: 25px;
+         }
+      </style>
+   </head>
+
+   <body>
+      <h2 align="center"> 
+      </h2>
+      <h4 align="left"><a href="index.php"> Back</a> </h4>
+
+      <table id="t01" align="center">
+         <tr>
+            <th>Control de Personal</th>
+         </tr>
+<!-- ---------------------------- Desplegar Antiguedad ------------------------- -->
+         <tr>
+            <td align="center">
+               <form action="listantigXrestantes.php">
+                  <select name="desp">
+                     <option value="a">Por días p/derecho a jubilación</option>
+                     <option value="b">Por cumpleaños</option>
+                     <option value="c">Por antiguedad y edad</option>
+                     <option value="d">Por edad y antiguedad</option>
+                     <option value="e">Por nombre</option>
+                     <option value="f">Por edad y nombre</option>
+                  </select>
+                  <input type="submit" value="Desplegar antiguedad" method="GET">
+               </form>
+            </td>
+         </tr>
+<!-- ---------------------------- Choose File & Integra a Checada Temporal ------------------------- -->
+         <tr>
+            <td align="center">
+<!--               <form action="integra_registro.php"  method="POST" target="_blank"> -->
+               <form action="integra_registro.php"  method="GET">
+                  <p>
+                     Seleccionar archivo de texto<br>
+                     <input type="file" name="datafile" size="40">
+                  </p>
+                  <div>
+                     <input type="submit" value="Integrar a tmp">
+                     <input type="submit" formaction="integra_registro.php" value="Submit to another page">
+                  </div>
+               </form>
+
+               <form action="listchecks.php">
+                  <select name="desp">
+                     <option value="a">sin filtrar</option>
+                     <option value="b">filtrado</option>
+                     <option value="c">SI rpe NO name</option>
+                     <option value="d">X Nombre</option>
+                     <option value="e">X check dif. a 2</option>
+                  </select>
+                  <input type="submit" value="Desplegar tmp checadas" method="GET">
+               </form>
+            </td>
+         </tr>
+<!-- ---------------------------- Desplegar Checadas ------------------------- -->
+         <tr>
+            <td align="center">
+               <form action="listregistropers.php">
+                  Indique dia:
+                  <br>
+                  <input type="date" name="fecha" value="<?php echo isset($_GET['fecha']) ? htmlspecialchars($_GET['fecha'], ENT_QUOTES) : date('Y-m-d'); ?>">
+                  <br>
+                  <select name="desp">
+                     <option value="a">X RPE</option>
+                     <option value="b">X Nombre</option>
+                  </select>
+                  <input type="submit" value="Desplegar checadas" method="GET">
+               </form>
+            </td>
+         </tr>
+
+         <tr>
+            <td align="center"><a href="listpersonal.php">Mostrar Personal</a></td>
+         </tr>
+         <tr>
+            <td align="center"><a href="renew_estame.php">Integra Estame</a></td>
+         </tr>
+         <tr>
+            <td align="center"><a href="../sirhpdf">Print PDF</a></td>
+         </tr>
+<!--
+         <tr>
+            <td align="center"><a href="listchecks.php">Checadas Cargadas</a></td>
+         </tr>
+-->
+
+      </table>
+   </body>
+</html>

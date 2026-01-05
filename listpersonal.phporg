@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+
+   <meta charset="UTF-8">
+   <meta http-equiv="X-UA-Compatible" content="IE=edge">
+   <meta name="viewport" content="width=device-width, initial-scale=">
+   <title>
+      Personal
+   </title>
+<!--
+   <link rel="stylesheet" type="text/css" href="css/listpersonal.css">
+-->   <meta charset="UTF-8">
+   <meta http-equiv="X-UA-Compatible" content="IE=edge">
+   <meta name="viewport" content="width=device-width, initial-scale=">
+   <title>
+      headerfixed
+   </title>
+   <link rel="stylesheet" type="text/css" href="css/tst.css">
+<
+
+   <style>
+      table, th, td {
+        border: 2px solid green;
+        border-collapse: collapse;
+      }
+      th, td {
+         padding: 10px;
+      }
+      table#t01 tr:nth-child(even) {
+         background-color: #eee;
+      }
+      table#t01 tr:nth-child(odd) {
+         background-color:#fff;
+      }
+      table#t01 th {
+         background-color: black;
+         color: white;
+      }
+   </style>
+
+</head>
+
+<body oncontextmenu="return false">
+   <h2 align="center">
+<!--
+      <?php $subred=@$_GET["VariableX"];
+         echo @$variablex;
+      ?>
+-->
+   </h2>
+   <h4 align="left"><a href="menu.php"> Back</a> </h4>
+      <?php
+         $servername = "10.43.48.21";
+         $username = "accesosql";
+         $password = "personal";
+         $dbname = "personal";
+//         $subred=@$_GET["variablex"];
+
+// Crear conexion
+         $conn = new mysqli($servername, $username, $password, $dbname);
+// Checar conexion
+         if ($conn->connect_error) {
+            die("Connection failed: " . $conn->connect_error);
+         } 
+
+         $sql = "SELECT rpe, nombre, turno FROM personal.empleados order by nombre";
+         $result = $conn->query($sql);
+
+         if ($result->num_rows > 0) {
+            echo '
+               <table id="t01" align="center">
+                  <tr>
+                     <th>RPE</th>
+                     <th>Nombre</th>
+                     <th>Turno</th>
+                     <th>Tarjeta</th>
+                     <th>Incidencias</th>
+                  </tr>
+            ';
+            while($row = $result->fetch_assoc()) {
+               echo '
+                  <tr>
+                     <td><a href="ping.php?ip=' . $row['rpe'] . '">' . $row["rpe"] . '</a></td>
+                     <td>' . $row["nombre"] . '</td>
+                     <td>' . $row["turno"] . '</td>
+                     <td><a href="listtarjetas.php?rpe=' . $row['rpe'] . '">Tarjetas</a></td>
+                     <td><a href="listincidencias.php?rpe=' . $row['rpe'] . '">Incidencias</a></td>
+                  </tr>
+               ';
+            }
+            echo "</table>";
+         }
+         else {
+            echo "0 results";
+         }
+
+         $conn->close();
+      ?>  
+
+</body>
+</html>
